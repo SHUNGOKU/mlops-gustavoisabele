@@ -5,88 +5,289 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classificador de spam</title>
 <style>
-  :root {
-    --fundo: #eef1f6;
-    --painel: #ffffff;
-    --tinta: #16213a;
-    --suave: #5b667f;
-    --linha: #d3d9e6;
-    --azul: #2447c9;
-    --spam: #c8321f;
-    --ok: #1c7a4a;
-    --alerta: #fdeceb;
+:root {
+  --fundo: #030609;
+  --painel: #080e17;
+  --tinta: #f4f8ff;
+  --suave: #a8b5c9;
+  --linha: #203b59;
+  --azul: #079cff;
+  --spam: #ff344f;
+  --ok: #00d477;
+  --alerta: #351018;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.pagina {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 35px 24px 48px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 16px;
+}
+
+.selos {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.selo {
+  border: 1px solid var(--azul);
+  color: var(--azul);
+  background: #06101c;
+  border-radius: 999px;
+  padding: 6px 15px;
+  font-size: .9rem;
+}
+
+.selo.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.selo.falha {
+  border-color: var(--spam);
+  color: var(--spam);
+}
+
+.ponto { display: inline-block; }
+
+.painel {
+  background: linear-gradient(145deg, #0a1422, #03070c);
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 0 18px #007bff18;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.painel-operacao .grade {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+label {
+  display: block;
+  font-size: .95rem;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+input, textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--tinta);
+  border: 1px solid #315273;
+  border-radius: 12px;
+  padding: 13px;
+  background: #030609;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+.campo { margin-bottom: 20px; }
+
+.dica {
+  font-size: .8rem;
+  color: var(--suave);
+  margin: 5px 0 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 12px 18px;
+  border: 1px solid var(--azul);
+  background: #071321;
+  color: white;
+  transition: .2s;
+}
+
+button:hover {
+  box-shadow: 0 0 15px #078cff66;
+}
+
+button.principal {
+  background: linear-gradient(110deg, #08aaff, #0645c8);
+  border-color: #20b5ff;
+  color: white;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resultado-vazio { color: var(--suave); }
+
+.rotulo {
+  display: inline-block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 3px 14px;
+  border-radius: 8px;
+  color: white;
+}
+
+.rotulo.spam { background: var(--spam); }
+.rotulo.nao_spam { background: #078d55; }
+
+.tempo {
+  color: var(--suave);
+  font-size: .9rem;
+  margin-left: 10px;
+}
+
+.barra {
+  height: 13px;
+  background: #172638;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.barra > div {
+  height: 100%;
+  background: linear-gradient(90deg, #05baff, #0865ff);
+}
+
+.rotulo-prob {
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+.versao-resposta {
+  color: var(--suave);
+  font-size: .9rem;
+  margin-top: 10px;
+}
+
+.erro {
+  background: var(--alerta);
+  border: 1px solid var(--spam);
+  color: #ff9aa7;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.painel-operacao {
+  margin-top: 24px;
+  border-color: #1763a0;
+}
+
+.painel-operacao .grade > div {
+  background: #050a11;
+  border: 1px solid #29445f;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.painel-operacao .grade h2 {
+  font-size: 2rem;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 700px) {
+  .grade,
+  .painel-operacao .grade {
+    grid-template-columns: 1fr;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--fundo);
-    color: var(--tinta);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.5;
-  }
-  .pagina { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
 
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-  h1 { font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; }
-  .selos { display: flex; gap: 8px; flex-wrap: wrap; }
-  .selo { border: 1px solid var(--linha); background: var(--painel); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; }
-  .ponto { width: 9px; height: 9px; border-radius: 50%; background: var(--suave); }
-  .selo.ok .ponto { background: var(--ok); }
-  .selo.falha .ponto { background: var(--spam); }
-
-  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 700px) { .grade { grid-template-columns: 1fr; } }
-  .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 18px; }
-  h2 { font-size: 1rem; margin: 0 0 14px; }
-
-  label { display: block; font-size: 0.9rem; font-weight: 600; margin: 0 0 4px; }
-  input, textarea { width: 100%; font: inherit; color: inherit; border: 1px solid var(--linha); border-radius: 6px; padding: 9px 10px; background: #fff; }
-  textarea { resize: vertical; min-height: 120px; }
-  .campo { margin-bottom: 14px; }
-  .dica { font-size: 0.8rem; color: var(--suave); margin: 4px 0 0; }
-
-  button { font: inherit; cursor: pointer; border-radius: 6px; padding: 9px 14px; border: 1px solid var(--linha); background: #fff; color: var(--tinta); }
-  button.principal { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
-  button:disabled { opacity: 0.6; cursor: wait; }
-  .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-  :focus-visible { outline: 3px solid #8aa2ff; outline-offset: 2px; }
-
-  .resultado-vazio { color: var(--suave); }
-  .rotulo { display: inline-block; font-size: 1.4rem; font-weight: 700; padding: 2px 14px; border-radius: 6px; color: #fff; }
-  .rotulo.spam { background: var(--spam); }
-  .rotulo.nao_spam { background: var(--ok); }
-  .tempo { color: var(--suave); font-size: 0.85rem; margin-left: 8px; }
-  .barra { height: 12px; background: var(--fundo); border: 1px solid var(--linha); border-radius: 6px; overflow: hidden; margin: 6px 0; }
-  .barra > div { height: 100%; width: 0; background: var(--azul); }
-  .rotulo-prob { font-weight: 600; margin-top: 16px; }
-  .versao-resposta { color: var(--suave); font-size: 0.9rem; margin-top: 10px; }
-
-  .erro { background: var(--alerta); border: 1px solid #f0b8b2; color: #7d1f13; border-radius: 6px; padding: 10px 12px; }
+  .pagina { padding: 20px 14px; }
+  h1 { font-size: 1.5rem; }
+}
 </style>
 </head>
 <body>
 <div class="pagina">
 
   <header>
-    <h1>Classificador de spam</h1>
+    <h1>
+  <svg width="50" height="50" viewBox="0 0 48 48" fill="none"
+       stroke="#079cff" stroke-width="2.2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 10px;">
+    <path d="M24 3 41 10v12c0 11-7 18-17 23C14 40 7 33 7 22V10L24 3Z"/>
+    <rect x="14" y="16" width="20" height="14" rx="2"/>
+    <path d="m15 18 9 7 9-7"/>
+  </svg>
+  Classificador de <span style="color: #079cff;">spam</span>
+</h1>
     <div class="selos">
       <span class="selo" id="selo-versao">versão …</span>
       <span class="selo" id="selo-estado"><span class="ponto"></span><span id="texto-estado">verificando…</span></span>
     </div>
   </header>
-
   <div class="grade">
     <section class="painel" aria-labelledby="titulo-entrada">
       <h2 id="titulo-entrada">Testar uma mensagem</h2>
 
       <div class="campo">
-        <label for="chave">Chave de API</label>
+        <label for="chave">
+  <svg width="20" height="20" viewBox="0 0 24 24"
+       fill="none" stroke="#079cff" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 6px;">
+    <circle cx="8" cy="8" r="6"/>
+    <path d="m14 10 7 7-3 3-2-2-2 2-3-3"/>
+  </svg>
+  Chave de API
+</label>
         <input id="chave" type="password" autocomplete="off" placeholder="Digite a chave">
-        <p class="dica">A chave não fica salva na página nem no código.</p>
       </div>
 
       <div class="campo">
-        <label for="texto">Mensagem</label>
+        <label for="texto">
+  <svg width="20" height="20" viewBox="0 0 24 24"
+       fill="none" stroke="#079cff" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 6px;">
+    <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
+  </svg>
+  Mensagem
+</label>
         <textarea id="texto" placeholder="Cole ou escreva a mensagem aqui"></textarea>
       </div>
 
@@ -102,7 +303,70 @@
       <div id="resultado"><p class="resultado-vazio">Escreva uma mensagem e toque em Classificar.</p></div>
     </section>
   </div>
+  <section class="painel painel-operacao">
+    <h2>
+  <svg width="24" height="24" viewBox="0 0 24 24"
+       fill="none" stroke="#079cff" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 8px;">
+    <path d="M3 3v18h18"/>
+    <rect x="6" y="12" width="3" height="6" rx="1"/>
+    <rect x="11" y="8" width="3" height="10" rx="1"/>
+    <rect x="16" y="4" width="3" height="14" rx="1"/>
+  </svg>
+  Painel de Operação
+</h2>
 
+    <div class="grade">
+      <div>
+        <strong>
+  <svg width="20" height="20" viewBox="0 0 24 24"
+       fill="none" stroke="#079cff" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 6px;">
+    <rect x="5" y="4" width="14" height="18" rx="2"/>
+    <path d="M9 4.5V3h6v1.5"/>
+    <path d="M9 10h6M9 14h6M9 18h4"/>
+  </svg>
+  Requisições
+</strong>
+        <h2 id="total-requisicoes">0</h2>
+      </div>
+
+      <div>
+        <strong>
+  <svg width="20" height="20" viewBox="0 0 24 24"
+       fill="none" stroke="#ff344f" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 6px;">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="m9 9 6 6M15 9l-6 6"/>
+  </svg>
+  Erros 5xx
+</strong>
+        <h2 id="total-erros">0</h2>
+      </div>
+
+      <div>
+        <strong>
+  <svg width="20" height="20" viewBox="0 0 24 24"
+       fill="none" stroke="#079cff" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"
+       style="vertical-align: middle; margin-right: 6px;">
+    <path d="M13 2 4 14h7l-1 8 10-12h-7l0-8z"/>
+  </svg>
+  Latência média
+</strong>
+        <h2 id="latencia-media">0 ms</h2>
+      </div>
+    </div>
+
+    <button type="button" id="botao-teste" onclick="enviar50Requisicoes()">
+      Enviar 50 requisições de teste
+    </button>
+
+    <p id="resultado-teste"></p>
+  </section>
 </div>
 
 <script>
@@ -117,7 +381,20 @@
     caixa.textContent = mensagem;
     $("resultado").replaceChildren(caixa);
   }
+  async function atualizarMetricas() {
+    try {
+      const resposta = await fetch("/metrics");
+      if (!resposta.ok) throw new Error("Erro ao buscar métricas");
 
+      const dados = await resposta.json();
+
+      $("total-requisicoes").textContent = dados.requisicoes;
+      $("total-erros").textContent = dados.erros_5xx;
+      $("latencia-media").textContent = dados.latencia_media_ms + " ms";
+    } catch (erro) {
+      console.error("Não foi possível atualizar as métricas:", erro);
+    }
+  }
   async function verificarServico() {
     const estado = $("selo-estado");
     try {
@@ -212,6 +489,46 @@
   $("ex-comum").addEventListener("click", () => { $("texto").value = EXEMPLO_COMUM; });
 
   verificarServico();
+  atualizarMetricas();
+    async function enviar50Requisicoes() {
+    const botao = $("botao-teste");
+    const resultado = $("resultado-teste");
+    const chave = $("chave").value;
+
+    botao.disabled = true;
+    resultado.textContent = "Enviando 50 requisições...";
+
+    const headers = { "Content-Type": "application/json" };
+    if (chave) headers["X-API-Key"] = chave;
+
+    try {
+      const testes = Array.from({ length: 50 }, () =>
+        fetch("/predict", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({ texto: EXEMPLO_SPAM })
+        })
+      );
+
+      const respostas = await Promise.allSettled(testes);
+
+      const sucessos = respostas.filter(
+        r => r.status === "fulfilled" && r.value.ok
+      ).length;
+
+      resultado.textContent =
+        sucessos + " de 50 requisições concluídas com sucesso.";
+
+      await atualizarMetricas();
+
+    } catch (erro) {
+      resultado.textContent = "Ocorreu um erro durante o teste.";
+    } finally {
+      botao.disabled = false;
+    }
+  }
+  // Atualiza as métricas a cada 3 segundos
+  setInterval(atualizarMetricas, 3000);
 </script>
 </body>
 </html>

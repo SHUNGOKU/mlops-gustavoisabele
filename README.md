@@ -4,7 +4,7 @@ Projeto desenvolvido em dupla para a disciplina **MLOps e Deploy**, do curso té
 
 O objetivo é disponibilizar um modelo de Machine Learning que classifica mensagens em português como **spam** ou **não spam**, por meio de uma API e de uma interface web.
 
-A atividade enfatiza a disponibilização, implantação e operação do modelo, e não apenas a melhoria de sua acurácia.
+A atividade enfatiza a disponibilização, implantação, monitoramento e operação do modelo, e não apenas a melhoria de sua acurácia.
 
 ## Aplicação publicada
 
@@ -26,15 +26,18 @@ https://mlops-gustavoisabele-ix4w.onrender.com/
 | API FastAPI com GET /health | Implementada e testada |
 | API FastAPI com POST /predict | Implementada e testada |
 | Validação de entrada | Implementada |
-| Autenticação opcional por chave | Implementada |
-| Página HTML integrada à API | Testada |
+| Autenticação por chave de API | Implementada |
+| Página HTML integrada à API | Implementada |
 | Testes locais de classificação | Concluídos |
 | Publicação na internet | Concluída |
 | Teste da API em produção | Aprovado |
-| Teste de classificação online | Aprovado |
+| Docker | Implementado e testado |
+| CI/CD com GitHub Actions | Implementado |
+| Deploy automatizado no Render | Implementado |
+| Painel de operação e métricas | Implementado |
+| Logs estruturados em JSON | Implementados |
 | Documentação | Em atualização |
 | Tag de versão v1 no Git | Pendente |
-| Docker, CI/CD e monitoramento | Próximas etapas |
 
 ## Tecnologias utilizadas
 
@@ -48,6 +51,9 @@ https://mlops-gustavoisabele-ix4w.onrender.com/
 | Uvicorn | Servidor da aplicação |
 | Render | Hospedagem e implantação |
 | python-dotenv | Carregamento das variáveis do arquivo .env |
+| Docker | Empacotamento da aplicação |
+| GitHub Actions | Automação do CI/CD |
+| logging e json | Registro estruturado de logs |
 
 O modelo utiliza TF-IDF e Regressão Logística para classificar as mensagens.
 
@@ -55,6 +61,9 @@ O modelo utiliza TF-IDF e Regressão Logística para classificar as mensagens.
 
 ```text
 mlops-gustavoisabele/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── app/
 │   ├── __init__.py
 │   └── main.py
@@ -68,12 +77,16 @@ mlops-gustavoisabele/
 │   ├── modelo.joblib
 │   ├── train.py
 │   └── exemplo_uso.py
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
+├── Dockerfile
 ├── requirements.txt
 ├── requirements-treino.txt
 └── README.md
 ```
+
+A pasta `logs/` é criada automaticamente pela aplicação durante a execução local. Ela contém o arquivo `servico.log`, que não é enviado ao GitHub.
 
 ## Como executar localmente
 
@@ -82,6 +95,7 @@ mlops-gustavoisabele/
 - Python instalado.
 - Git.
 - VS Code ou outro editor de código.
+- Docker (opcional, para executar a aplicação em contêiner).
 
 ### 2. Clonar o repositório
 
@@ -117,9 +131,11 @@ MODEL_VERSION=v1
 API_KEY=sua-chave-de-teste
 ```
 
-O arquivo `.env` não deve ser enviado ao GitHub. Utilize apenas chaves fictícias nos exemplos da documentação.
+O arquivo `.env` não deve ser enviado ao GitHub. Utilize chaves fictícias nos exemplos da documentação.
 
 A aplicação utiliza `load_dotenv()` para carregar as configurações locais.
+
+As chaves de API devem ser fortes, geradas de forma segura e diferentes entre os ambientes local e de produção. No Render, a chave é configurada diretamente nas variáveis de ambiente do serviço.
 
 ### 6. Iniciar a aplicação
 
@@ -136,6 +152,7 @@ Acesse os seguintes endereços:
 | http://127.0.0.1:8000/ | Interface web |
 | http://127.0.0.1:8000/health | Verificação da API |
 | http://127.0.0.1:8000/docs | Documentação interativa |
+| http://127.0.0.1:8000/metrics | Métricas da aplicação |
 
 ## Configurações e variáveis de ambiente
 
@@ -196,6 +213,16 @@ A resposta pode apresentar:
 - HTTP 401: chave de API inválida ou ausente.
 - HTTP 422: dados inválidos ou texto vazio.
 
+### GET /metrics
+
+Disponibiliza métricas operacionais da aplicação, como:
+
+- Quantidade de requisições.
+- Quantidade de erros HTTP 5xx.
+- Latência média das requisições.
+
+Essas informações também são apresentadas no painel de operação da interface web.
+
 ## Implantação no Render
 
 A aplicação foi publicada utilizando a plataforma Render, conectada ao repositório do GitHub.
@@ -216,6 +243,89 @@ As variáveis de ambiente foram configuradas no painel do Render.
 **Endereço público:**
 
 https://mlops-gustavoisabele-ix4w.onrender.com/
+
+## Docker
+
+O projeto possui um `Dockerfile` para empacotar a aplicação em uma imagem Docker.
+
+A imagem foi construída e testada localmente, permitindo executar a API em um contêiner.
+
+Exemplo de construção da imagem:
+
+```bash
+docker build -t classificador-spam .
+```
+
+Exemplo de execução do contêiner:
+
+```bash
+docker run -p 8000:8000 classificador-spam
+```
+
+Após iniciar o contêiner, a aplicação pode ser acessada em:
+
+http://localhost:8000/
+
+## Integração e entrega contínua (CI/CD)
+
+O projeto utiliza GitHub Actions para automatizar etapas do processo de integração e entrega contínua.
+
+O fluxo de automação inclui:
+
+- Execução dos testes.
+- Empacotamento da aplicação.
+- Deploy automatizado no Render.
+
+O workflow está localizado em:
+
+```text
+.github/workflows/ci.yml
+```
+
+O deploy é acionado pelo GitHub Actions utilizando um segredo configurado no repositório, sem expor informações sensíveis no código.
+
+## Observabilidade e logs
+
+A aplicação possui um sistema de registro de eventos em formato JSON, implementado com as bibliotecas nativas `logging` e `json` do Python.
+
+Os registros são gerados durante a execução da aplicação e incluem informações como:
+
+- Data e hora do evento.
+- Nível do registro (INFO, WARNING ou ERROR).
+- Descrição do evento.
+- Rota acessada.
+- Código HTTP de resposta.
+- Tempo de processamento em milissegundos.
+- Versão do modelo.
+- Detalhes do erro, quando necessário.
+
+Os registros são armazenados localmente no arquivo:
+
+```text
+logs/servico.log
+```
+
+O arquivo utiliza o formato JSON Lines (NDJSON), em que cada linha representa um registro JSON independente.
+
+Exemplo de registro:
+
+```json
+{
+  "hora": "2026-11-28T20:00:00+00:00",
+  "nivel": "INFO",
+  "mensagem": "requisicao finalizada",
+  "rota": "/health",
+  "status": 200,
+  "ms": 4.28,
+  "versao": "v1"
+}
+```
+
+Os logs também são encaminhados ao console, permitindo acompanhar a execução da aplicação e consultar os registros disponibilizados pelo Render.
+
+**Observação:** o sistema de arquivos do plano gratuito do Render não garante a persistência dos arquivos locais após reinicializações ou novos deploys. Por isso, os registros encaminhados ao console são importantes para acompanhar a aplicação em produção.
+
+O diretório `logs/` está incluído no `.gitignore`, evitando o envio dos arquivos de log ao repositório.
 
 ## Testes realizados
 
@@ -273,6 +383,8 @@ Os resultados demonstraram que o modelo conseguiu realizar a classificação tan
 
 O tempo de resposta online foi maior devido à execução da aplicação em um servidor remoto.
 
+Também foram realizados testes operacionais com requisições à API, verificando o funcionamento das métricas e do painel de operação.
+
 ## Modelo e limitações
 
 O classificador utiliza um pipeline composto por TF-IDF e Regressão Logística.
@@ -281,7 +393,7 @@ A base de treinamento disponibilizada para a atividade contém 66 mensagens em p
 
 Como o conjunto de dados é pequeno, o modelo pode apresentar classificações incorretas e probabilidades pouco confiáveis.
 
-O projeto possui finalidade educacional e demonstra as etapas de disponibilização, implantação e operação de um modelo de Machine Learning.
+O projeto possui finalidade educacional e demonstra as etapas de desenvolvimento, disponibilização, implantação e operação de um modelo de Machine Learning.
 
 ## Próximas etapas
 
@@ -293,12 +405,19 @@ O projeto possui finalidade educacional e demonstra as etapas de disponibilizaç
 - [x] Publicar a aplicação no Render.
 - [x] Testar a API em produção.
 - [x] Testar a classificação online.
+- [x] Implementar Docker.
+- [x] Implementar CI/CD com GitHub Actions.
+- [x] Implementar painel de operação e métricas.
+- [x] Implementar logs estruturados em JSON.
 - [ ] Finalizar a documentação.
 - [ ] Criar e registrar a tag v1 no Git.
-- [ ] Desenvolver as próximas etapas de Docker, CI/CD e monitoramento, conforme orientação da disciplina.
 
 ## Considerações finais
 
 O projeto permitiu colocar em prática conhecimentos de Machine Learning e MLOps, desde a integração do modelo com uma API até sua publicação em um ambiente de produção.
 
-A implantação no Render possibilitou disponibilizar o classificador pela internet e verificar seu funcionamento fora do ambiente local, concluindo a etapa de empacotamento e implantação da aplicação.
+A utilização do Docker facilitou o empacotamento da aplicação, enquanto o GitHub Actions automatizou etapas de testes e implantação.
+
+A implementação de métricas operacionais e logs estruturados ampliou a capacidade de acompanhar o funcionamento da aplicação, contribuindo para a observabilidade do serviço.
+
+Dessa forma, o projeto demonstra não apenas a disponibilização de um modelo de Machine Learning, mas também práticas importantes para sua implantação, operação e acompanhamento.
