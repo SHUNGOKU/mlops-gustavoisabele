@@ -7,6 +7,7 @@ import os
 import time
 import json
 import logging
+from dotenv import load_dotenv
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -15,7 +16,7 @@ import joblib
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-
+load_dotenv()
 # --- Configuração (vem de variáveis de ambiente, nunca escrita no código) ---
 MODEL_VERSION = os.getenv("MODEL_VERSION", "v1")
 APP_ENV = os.getenv("APP_ENV", "dev")
@@ -162,8 +163,6 @@ def predict(msg: Mensagem):
         "probabilidade": round(float(probabilidades[indice]), 2),
         "versao": MODEL_VERSION,
     }
-
-
 # --- Página web: servida pela própria API (sem CORS) ---
 # Fica por último para não "engolir" as rotas acima.
 if WEB_DIR.is_dir():
