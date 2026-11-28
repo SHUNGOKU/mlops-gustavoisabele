@@ -36,7 +36,7 @@ https://mlops-gustavoisabele-ix4w.onrender.com/
 | Deploy automatizado no Render | Implementado |
 | Painel de operação e métricas | Implementado |
 | Logs estruturados em JSON | Implementados |
-| Documentação | Em atualização |
+| Documentação | Concluída |
 | Tag de versão v1 no Git | Pendente |
 
 ## Tecnologias utilizadas
@@ -310,15 +310,7 @@ O arquivo utiliza o formato JSON Lines (NDJSON), em que cada linha representa um
 Exemplo de registro:
 
 ```json
-{
-  "hora": "2026-11-28T20:00:00+00:00",
-  "nivel": "INFO",
-  "mensagem": "requisicao finalizada",
-  "rota": "/health",
-  "status": 200,
-  "ms": 4.28,
-  "versao": "v1"
-}
+{"hora":"2026-11-28T20:00:00+00:00","nivel":"INFO","mensagem":"requisicao finalizada","rota":"/health","status":200,"ms":4.28,"versao":"v1"}
 ```
 
 Os logs também são encaminhados ao console, permitindo acompanhar a execução da aplicação e consultar os registros disponibilizados pelo Render.
@@ -354,7 +346,17 @@ Probabilidade: 0,58 (58%).
 Tempo de resposta: 17 ms.
 
 ### Testes em produção
+**Testes de observabilidade**
 
+Foram realizados testes para validar os diferentes níveis de registro:
+
+- INFO: registro de requisições processadas normalmente.
+- WARNING: registro de requisições com resposta HTTP 401.
+- ERROR: registro de falhas inesperadas com resposta HTTP 500.
+
+Os três níveis foram testados localmente, e os registros foram confirmados no arquivo `logs/servico.log` e no console da aplicação.
+
+Resultado: aprovado.
 **Verificação da API**
 
 O endereço `/health` foi acessado e retornou:
@@ -409,7 +411,7 @@ O projeto possui finalidade educacional e demonstra as etapas de desenvolvimento
 - [x] Implementar CI/CD com GitHub Actions.
 - [x] Implementar painel de operação e métricas.
 - [x] Implementar logs estruturados em JSON.
-- [ ] Finalizar a documentação.
+- [x] Finalizar a documentação.
 - [ ] Criar e registrar a tag v1 no Git.
 
 ## Considerações finais
