@@ -417,6 +417,18 @@ O tempo de resposta online foi maior devido à execução da aplicação em um s
 
 Também foram realizados testes operacionais com requisições à API, verificando o funcionamento das métricas e do painel de operação.
 
+**Teste de carga em produção**
+
+Foi realizado um teste de carga na aplicação publicada no Render, utilizando o botão “Enviar 50 requisições de teste” disponível no painel de operação.
+
+**Resultados obtidos:**
+- Total de requisições no painel: 53.
+- Requisições de teste concluídas: 50 de 50.
+- Erros 5xx: 0.
+- Latência média: 567,82 ms.
+
+**Resultado:** aprovado. Todas as 50 requisições foram concluídas com sucesso, sem registro de erros HTTP 5xx. O teste demonstrou que a aplicação conseguiu processar as chamadas realizadas durante a verificação em produção.
+
 ## Modelo e limitações
 
 O classificador utiliza um pipeline composto por TF-IDF e Regressão Logística.
