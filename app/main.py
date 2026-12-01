@@ -99,6 +99,15 @@ async def registrar_metricas(request: Request, call_next):
             ms=tempo_ms,
             erro=str(exc)
         )
+
+        if request.url.path in ["/health", "/predict"]:
+            metricas["requisicoes"] += 1
+            metricas["erros_5xx"] += 1
+            metricas["tempo_total_ms"] += tempo_ms
+            metricas["latencia_media_ms"] = (
+                metricas["tempo_total_ms"] / metricas["requisicoes"]
+            )
+
         raise
 
     if request.url.path in ["/health", "/predict"]:
@@ -155,7 +164,6 @@ def predict(msg: Mensagem):
     texto = msg.texto.strip()
     if not texto:
         raise HTTPException(status_code=422, detail="o texto não pode ser vazio")
-
     probabilidades = modelo.predict_proba([texto])[0]
     indice = probabilidades.argmax()
     return {

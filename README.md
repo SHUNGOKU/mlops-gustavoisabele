@@ -345,7 +345,6 @@ Probabilidade: 0,58 (58%).
 
 Tempo de resposta: 17 ms.
 
-### Testes em produção
 **Testes de observabilidade**
 
 Foram realizados testes para validar os diferentes níveis de registro:
@@ -356,7 +355,38 @@ Foram realizados testes para validar os diferentes níveis de registro:
 
 Os três níveis foram testados localmente, e os registros foram confirmados no arquivo `logs/servico.log` e no console da aplicação.
 
-Resultado: aprovado.
+### Teste de incidente e rollback
+
+Foi realizada uma simulação controlada de incidente no ambiente local, com o objetivo de verificar o comportamento da API diante de uma falha inesperada.
+
+**Etapa 1 — Simulação do incidente**
+
+Foi introduzida temporariamente uma exceção na rota `POST /predict`, provocando uma falha HTTP 500 durante a classificação de mensagens.
+
+O painel de operação foi utilizado para acompanhar as métricas do serviço.
+
+Resultados observados durante o incidente:
+- Requisições: 11.
+- Erros 5xx: 5.
+- Latência média: 6,49 ms.
+
+**Etapa 2 — Recuperação do serviço (rollback)**
+
+Após o registro do incidente, a falha simulada foi removida do código, restaurando o funcionamento normal da rota de classificação.
+
+Foi realizado um novo teste de classificação, que retornou o resultado esperado.
+
+Resultados após a recuperação:
+- Classificação realizada com sucesso.
+- Erros 5xx: 0.
+- Latência média: 46,66 ms.
+
+**Resultado:** aprovado. A simulação demonstrou a capacidade de identificar uma falha HTTP 500 por meio dos logs e das métricas operacionais, além de recuperar o funcionamento da aplicação após a remoção da falha simulada.
+
+**Observação:** o procedimento de recuperação foi realizado no ambiente local, sem alteração da aplicação publicada no Render.
+
+### Testes em produção
+
 **Verificação da API**
 
 O endereço `/health` foi acessado e retornou:
@@ -411,8 +441,9 @@ O projeto possui finalidade educacional e demonstra as etapas de desenvolvimento
 - [x] Implementar CI/CD com GitHub Actions.
 - [x] Implementar painel de operação e métricas.
 - [x] Implementar logs estruturados em JSON.
+- [x] Simular incidente e realizar a recuperação local do serviço.
 - [x] Finalizar a documentação.
-- [ ] Criar e registrar a tag v1 no Git.
+- [x] Criar e registrar a tag v1 no Git.
 
 ## Considerações finais
 
